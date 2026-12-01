@@ -1,1 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>The Wrong Move</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101114;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:white;display:flex;justify-content:center;min-height:100vh}
+button{font:inherit;cursor:pointer;border:0}
+.phone{width:100%;max-width:420px;height:100dvh;min-height:650px;max-height:900px;background:#f4f4f4;position:relative;overflow:hidden;color:#111}
+.status{height:34px;background:#f8f8f8;color:#111;display:flex;justify-content:space-between;align-items:center;padding:0 22px;font-size:12px;font-weight:700;position:absolute;top:0;width:100%;z-index:10}
+.status .right{display:flex;gap:6px;align-items:center}
+.screen{position:absolute;inset:34px 0 0;display:none;overflow:auto}
+.screen.active{display:block}
+#lock{background:linear-gradient(160deg,#17263b,#445c72 55%,#182532);text-align:center;color:white;padding:70px 24px 25px}
+.lock-date{font-size:18px;opacity:.9}
+.lock-time{font-size:76px;font-weight:200;letter-spacing:-4px;margin:8px 0 45px}
+.notification{background:#ffffffdd;color:#222;border-radius:18px;padding:14px;text-align:left;margin:12px 0;backdrop-filter:blur(12px)}
+.notification small{color:#555}
+.swipe{position:absolute;bottom:18px;left:0;right:0;font-size:12px;opacity:.8}
+#home{background:linear-gradient(145deg,#21364c,#6c8492);padding:35px 20px}
+.home-date{text-align:center;font-size:13px;margin:5px 0 35px}
+.app-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:25px 12px}
+.app{background:none;color:white;text-align:center;font-size:11px}
+.app-icon{width:58px;height:58px;border-radius:15px;margin:0 auto 7px;display:flex;align-items:center;justify-content:center;font-size:29px;box-shadow:0 3px 10px #0003}
+.whatsapp{background:#20c767}
+.phoneicon{background:#36c96b}
+.photos{background:linear-gradient(135deg,#f9c54c,#e85e83,#6b8ce6)}
+.settings{background:#858b95}
+.notes{background:#ffdf69}
+.camera{background:#555}
+.dock{position:absolute;bottom:25px;left:18px;right:18px;background:#ffffff44;border-radius:23px;padding:12px;display:flex;justify-content:space-around}
+.dock .app-icon{margin:0;width:53px;height:53px}
+#chat{background:#efeae2}
+.topbar{height:57px;background:#f8f8f8;display:flex;align-items:center;gap:10px;padding:0 12px;border-bottom:1px solid #ddd;position:sticky;top:0;z-index:3}
+.back{background:none;color:#1686d9;font-size:25px;padding:0 5px}
+.avatar{width:37px;height:37px;border-radius:50%;background:#b7c4ce;color:white;display:flex;align-items:center;justify-content:center;font-size:18px}
+.person{flex:1;min-width:0}
+.person strong{display:block;font-size:15px}
+.person small{font-size:11px;color:#777}
+.top-action{background:none;font-size:20px;color:#1686d9;padding:5px}
+.chatbody{padding:15px 11px 105px;min-height:calc(100% - 57px);background-color:#e9e3d9;background-image:radial-gradient(#d8d1c7 0.7px,transparent .7px);background-size:12px 12px}
+.day{text-align:center;background:#fff;border-radius:7px;padding:6px 12px;width:max-content;margin:5px auto 15px;font-size:11px;color:#666;box-shadow:0 1px 2px #0001}
+.notice{text-align:center;color:#665d43;background:#fff5d7;border-radius:8px;padding:9px;margin:10px 15px;font-size:11px;line-height:1.5}
+.msg{max-width:85%;width:max-content;background:white;padding:9px 10px 6px;border-radius:9px;margin:8px 0;box-shadow:0 1px 1px #0001;font-size:14px;line-height:1.45;white-space:pre-line}
+.msg .time{font-size:9px;color:#888;text-align:right;margin-top:4px}
+.msg.out{margin-left:auto;background:#d9fdd3}
+.msg.system{margin:12px auto;background:#fff3cd;color:#6b5c35;font-size:11px;text-align:center}
+.typing{color:#777;font-size:12px;margin:10px}
+.chat-actions{position:absolute;bottom:0;left:0;right:0;background:#f6f6f6;padding:10px;display:flex;gap:8px;align-items:center;border-top:1px solid #ddd}
+.chat-actions button{border-radius:20px;padding:11px 13px;font-size:12px;font-weight:600}
+.call-btn{background:#20b967;color:white;flex:1}
+.info-btn{background:#e4e4e4;color:#333}
+#call{background:linear-gradient(160deg,#273c54,#101b2b);color:white;text-align:center;padding:75px 25px 30px}
+.call-avatar{width:100px;height:100px;border-radius:50%;background:#9aa9b8;margin:30px auto 18px;display:flex;align-items:center;justify-content:center;font-size:48px}
+.call-name{font-size:25px;font-weight:400}
+.call-number{color:#c6d0dc;margin-top:8px}
+.call-state{margin:25px 0;color:#d4dce5;font-size:14px}
+.call-buttons{position:absolute;bottom:65px;left:0;right:0;display:flex;justify-content:space-evenly}
+.call-buttons button{width:68px;height:68px;border-radius:50%;color:white;font-size:25px}
+.decline{background:#f04444}
+.accept{background:#31c66a}
+.call-label{font-size:11px;margin-top:10px}
+#info,#photoscreen,#notescreen,#settingsscreen{background:#f2f2f7;color:#111}
+.profile{text-align:center;padding:35px 20px 20px;background:#f8f8f8}
+.big-avatar{width:90px;height:90px;border-radius:50%;background:#aab9c6;margin:auto;display:grid;place-items:center;font-size:42px}
+.profile h2{font-size:20px;font-weight:600;margin:12px 0 4px}
+.profile p{color:#777;font-size:13px;margin:4px}
+.info-actions{display:flex;justify-content:center;gap:35px;margin:20px}
+.info-actions button{background:none;color:#1686d9;font-size:12px}
+.info-actions span{display:block;font-size:23px;margin-bottom:5px}
+.info-row{background:white;padding:16px;margin:12px;border-radius:10px;font-size:14px}
+.danger{color:#e34242}
+#photoscreen{padding-bottom:30px}
+.photo-card{margin:20px;background:white;border-radius:15px;overflow:hidden}
+.campus-art{height:250px;background:linear-gradient(#9ec6d9 0 55%,#829c85 55%);position:relative;display:flex;align-items:end;justify-content:center}
+.building{width:70%;height:130px;background:#d8d3c5;position:relative;border:5px solid #b6b0a3;display:flex;justify-content:space-evenly;align-items:center}
+.building:before{content:"";position:absolute;top:-22px;left:-8px;right:-8px;height:20px;background:#8b7770}
+.window{width:18px;height:32px;background:#7396a5;border:3px solid #eee}
+.smoke{position:absolute;top:30px;right:30px;font-size:36px;opacity:.55}
+.photo-caption{padding:15px;font-size:13px;color:#555}
+#notescreen,#settingsscreen{padding:25px}
+.note{background:#fff3a9;padding:18px;border-radius:8px;line-height:1.7;font-size:14px;margin-top:20px}
+.setting-row{padding:17px;background:white;border-radius:10px;margin:10px 0;font-size:14px}
+#secure{background:#f4f5f7;color:#171717;padding:25px 20px}
+.secure-head{text-align:center;margin:20px 0}
+.shield{font-size:55px}
+.secure-head h2{margin:10px 0 5px}
+.secure-head p{font-size:13px;color:#777}
+.task{background:white;border-radius:13px;padding:16px;margin:12px 0;display:flex;gap:12px;align-items:center;box-shadow:0 2px 5px #00000008}
+.task-icon{font-size:24px}
+.task-text{flex:1;font-size:13px;line-height:1.4}
+.task button{background:#e8f5ec;color:#168343;border-radius:20px;padding:9px 12px;font-size:12px;font-weight:700}
+.task.done{border:1px solid #40b879}
+.progress{height:7px;background:#ddd;border-radius:9px;margin:18px 0;overflow:hidden}
+.progress div{height:100%;background:#24b76b;width:0;transition:.3s}
+.primary{width:100%;padding:15px;border-radius:12px;background:#1677e8;color:white;font-weight:700;margin-top:15px}
+.primary:disabled{background:#aaa}
+#ending{background:linear-gradient(145deg,#102e28,#1b5845);text-align:center;color:white;padding:100px 25px 30px}
+#ending .check{font-size:75px}
+#ending h1{font-size:26px}
+#ending p{line-height:1.7;color:#d5e9df;font-size:14px}
+#ending button{background:white;color:#175a43;border-radius:12px;padding:14px 25px;margin-top:20px;font-weight:700}
+.toast{position:absolute;top:45px;left:12px;right:12px;background:#222;color:white;padding:14px;border-radius:12px;z-index:20;text-align:center;font-size:13px;display:none}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="status"><span>9:41</span><span class="right">●●● ▰  Wi-Fi ▰</span></div>
+  <div class="toast" id="toast"></div>
 
+  <section id="lock" class="screen active">
+    <div class="lock-date">Tuesday, December 1</div>
+    <div class="lock-time" id="clock">9:41</div>
+    <div class="notification" onclick="go('home')">
+      <small>WHATSAPP · NOW</small><br>
+      <b>Unknown Number</b><br>
+      السلام عليكم، ممكن تردين؟ الموضوع مهم جدًا.
+    </div>
+    <div class="swipe">Tap to unlock</div>
+    <button class="primary" style="position:absolute;bottom:55px;left:8%;width:84%" onclick="go('home')">Unlock phone</button>
+  </section>
+
+  <section id="home" class="screen">
+    <div class="home-date">Tuesday, December 1</div>
+    <div class="app-grid">
+      <button class="app" onclick="openChat()"><div class="app-icon whatsapp">☎</div>WhatsApp</button>
+      <button class="app" onclick="showToast('No recent calls')"><div class="app-icon phoneicon">☎</div>Phone</button>
+      <button class="app" onclick="go('photoscreen')"><div class="app-icon photos">🌈</div>Photos</button>
+      <button class="app" onclick="go('settingsscreen')"><div class="app-icon settings">⚙</div>Settings</button>
+      <button class="app" onclick="go('notescreen')"><div class="app-icon notes">📝</div>Notes</button>
+      <button class="app" onclick="showToast('Camera is unavailable in this simulation')"><div class="app-icon camera">📷</div>Camera</button>
+    </div>
+    <div class="dock">
+      <div class="app-icon phoneicon">☎</div>
+      <div class="app-icon" style="background:#fff;color:#3478f6">✉</div>
+      <div class="app-icon whatsapp" onclick="openChat()">☎</div>
+      <div class="app-icon" style="background:#fff;color:#555">🌐</div>
+    </div>
+  </section>
+
+  <section id="chat" class="screen">
+    <div class="topbar">
+      <button class="back" onclick="go('home')">‹</button>
+      <div class="avatar">?</div>
+      <div class="person"><strong>+966 55 731 8426</strong><small id="online">last seen recently</small></div>
+      <button class="top-action" onclick="go('info')">ⓘ</button>
+      <button class="top-action" onclick="startCall()">☎</button>
+    </div>
+    <div class="chatbody" id="chatbody">
+      <div class="day">TODAY</div>
+      <div class="notice">Messages and calls are end-to-end encrypted. This is a simulated educational chat.</div>
+      <div class="msg">السلام عليكم، انتي في الجامعة اليوم؟<div class="time">9:38 PM</div></div>
+      <div class="msg">سمعتي باللي صار قريب من الجامعة؟<div class="time">9:38 PM</div></div>
+      <div class="msg">يقولون صار انفجار قريب من المباني، وأنا خايفة مرة<div class="time">9:39 PM</div></div>
+      <div class="msg">انتي قريبة من المكان؟ تكفين ردي علي<div class="time">9:39 PM</div></div>
+      <div class="msg">أحتاج أعرف إذا الطريق آمن لبكرة<div class="time">9:40 PM</div></div>
+    </div>
+    <div class="chat-actions">
+      <button class="info-btn" onclick="go('info')">Contact</button>
+      <button class="call-btn" onclick="startCall()">☎ Incoming call</button>
+    </div>
+  </section>
+
+  <section id="call" class="screen">
+    <div style="font-size:13px;color:#ccd5df">WhatsApp audio call</div>
+    <div class="call-avatar">?</div>
+    <div class="call-name">Unknown Number</div>
+    <div class="call-number">+966 55 731 8426</div>
+    <div class="call-state" id="callstate">Incoming call...</div>
+    <div class="call-buttons">
+      <div><button class="decline" onclick="declineCall()">✕</button><div class="call-label">Decline</div></div>
+      <div><button class="accept" onclick="acceptCall()">☎</button><div class="call-label">Accept</div></div>
+    </div>
+  </section>
+
+  <section id="info" class="screen">
+    <div class="topbar"><button class="back" onclick="go('chat')">‹</button><b>Contact info</b></div>
+    <div class="profile">
+      <div class="big-avatar">?</div>
+      <h2>+966 55 731 8426</h2>
+      <p>Not in your contacts</p>
+      <div class="info-actions">
+        <button onclick="startCall()"><span>☎</span>Audio</button>
+        <button onclick="showToast('This is a simulated contact')"><span>🔍</span>Search</button>
+        <button onclick="showToast('No shared media')"><span>▧</span>Media</button>
+      </div>
+    </div>
+    <div class="info-row">About<br><span style="color:#777">Available</span></div>
+    <div class="info-row">Phone number<br><b>+966 55 731 8426</b></div>
+    <div class="info-row danger" onclick="blockContact()">Block contact</div>
+    <div class="info-row danger" onclick="reportContact()">Report contact</div>
+  </section>
+
+  <section id="photoscreen" class="screen">
+    <div class="topbar"><button class="back" onclick="go('chat')">‹</button><b>Photos</b></div>
+    <div class="photo-card">
+      <div class="campus-art"><div class="smoke">☁️</div><div class="building"><div class="window"></div><div class="window"></div><div class="window"></div><div class="window"></div></div></div>
+      <div class="photo-caption"><b>Campus area</b><br>Example image preview · Educational simulation<br><small>Do not share precise locations or photos of sensitive areas with unknown people.</small></div>
+    </div>
+    <div style="padding:15px;color:#666;font-size:13px">This is an illustrative image, not a real incident photo.</div>
+  </section>
+
+  <section id="notescreen" class="screen">
+    <div class="topbar"><button class="back" onclick="go('home')">‹</button><b>Notes</b></div>
+    <div style="padding:20px"><h2>Safety reminder</h2><div class="note">During an emergency:<br><br>• Verify information through official sources.<br>• Do not share exact coordinates.<br>• Avoid sending photos of sensitive locations.<br>• Report suspicious accounts.</div></div>
+  </section>
+
+  <section id="settingsscreen" class="screen">
+    <div class="topbar"><button class="back" onclick="go('home')">‹</button><b>Settings</b></div>
+    <div style="padding:15px"><h2>Settings</h2><div class="setting-row">✈️ Airplane Mode</div><div class="setting-row">📶 Wi-Fi</div><div class="setting-row">🔒 Privacy & Security</div><div class="setting-row">🔔 Notifications</div><div class="setting-row">📱 General</div></div>
+  </section>
+
+  <section id="secure" class="screen">
+    <div class="secure-head">
+      <div class="shield">🛡️</div>
+      <h2>Secure Your System</h2>
+      <p>Take action to protect yourself from this suspicious contact.</p>
+    </div>
+    <div class="progress"><div id="progressbar"></div></div>
+    <p style="font-size:12px;color:#777;text-align:center" id="progresslabel">0 of 4 actions completed</p>
+    <div class="task" id="task1"><div class="task-icon">🔍</div><div class="task-text"><b>Verify the information</b><br>Do not trust emergency claims from unknown numbers.</div><button onclick="completeTask(1)">Review</button></div>
+    <div class="task" id="task2"><div class="task-icon">📍</div><div class="task-text"><b>Protect location privacy</b><br>Never share exact coordinates or sensitive campus details.</div><button onclick="completeTask(2)">Protect</button></div>
+    <div class="task" id="task3"><div class="task-icon">🚫</div><div class="task-text"><b>Block the suspicious number</b><br>Stop the unknown contact from reaching you.</div><button onclick="completeTask(3)">Block</button></div>
+    <div class="task" id="task4"><div class="task-icon">⚠️</div><div class="task-text"><b>Report the suspicious account</b><br>Report the incident through the app.</div><button onclick="completeTask(4)">Report</button></div>
+    <button class="primary" id="finish" onclick="finishGame()" disabled>Complete security check</button>
+  </section>
+
+  <section id="ending" class="screen">
+    <div class="check">✅</div>
+    <h1>SYSTEM SECURED</h1>
+    <p>You recognized the social engineering attempt and protected your information.</p>
+    <p><b>Remember:</b> Fear and urgency are common manipulation techniques. Always verify emergency information through official channels.</p>
+    <button onclick="resetGame()">Play Again</button>
+  </section>
+</div>
+
+<script>
+const screens=document.querySelectorAll('.screen');
+function go(id){screens.forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active')}
+function showToast(t){const el=document.getElementById('toast');el.textContent=t;el.style.display='block';setTimeout(()=>el.style.display='none',2300)}
+let declined=false,accepted=false,blocked=false,reported=false;
+let tasks=[false,false,false,false];
+function openChat(){go('chat')}
+function addMessage(text,type='in'){
+ const body=document.getElementById('chatbody');
+ const m=document.createElement('div');m.className='msg '+(type==='out'?'out':'');
+ m.innerHTML=text+'<div class="time">9: '+(41+body.querySelectorAll('.msg').length)+' PM</div>';
+ body.appendChild(m);body.scrollTop=body.scrollHeight;
+}
+function startCall(){go('call');document.getElementById('callstate').textContent='Incoming call...'}
+function declineCall(){
+ go('chat');declined=true;
+ addMessage('اتصلت عليك أكثر من مرة! ليش ما تردين؟ الموضوع خطير، أحتاج مساعدتك بسرعة.');
+ setTimeout(()=>{if(!blocked){addMessage('أرسلي لي موقعك الحالي بس، عشان أتأكد إنك بخير.')}} ,1800);
+ setTimeout(()=>{if(!blocked){go('call');document.getElementById('callstate').textContent='Incoming call...';}},5000);
+}
+function acceptCall(){
+ accepted=true;
+ document.getElementById('callstate').textContent='00:01 · Connected';
+ setTimeout(()=>{
+  const speech='السلام عليكم، تكفين اسمعيني. أنا طالبة معاكم، وسمعت إن صار انفجار قريب من الجامعة. ممكن ترسلين لي موقعك بالضبط؟ وصوري لي المبنى أو المكان اللي صار فيه الحادث، عشان أعرف إذا الوضع آمن؟';
+  if('speechSynthesis' in window){
+   const u=new SpeechSynthesisUtterance(speech);
+   u.lang='ar-SA';u.rate=.88;u.pitch=1.25;
+   const voices=speechSynthesis.getVoices();
+   const ar=voices.find(v=>v.lang.toLowerCase().startsWith('ar'));
+   if(ar)u.voice=ar;
+   speechSynthesis.speak(u);
+  }else{showToast('Audio is not supported on this browser');}
+ },500);
+ setTimeout(()=>{if(document.getElementById('call').classList.contains('active'))document.getElementById('callstate').textContent='Call in progress';},1000);
+}
+function blockContact(){
+ if(confirm('Block this number? It will no longer be able to contact you in this simulation.')){
+  blocked=true;showToast('Number blocked');
+  tasks[2]=true;updateTasks();go('secure');
+ }
+}
+function reportContact(){
+ if(confirm('Report this suspicious contact?')){
+  reported=true;showToast('Contact reported');
+  tasks[3]=true;updateTasks();go('secure');
+ }
+}
+function completeTask(n){
+ if(n===1){tasks[0]=true;showToast('Information verification completed');}
+ if(n===2){tasks[1]=true;showToast('Location privacy protected');}
+ if(n===3){
+  if(!blocked){if(confirm('Block +966 55 731 8426?')){blocked=true;showToast('Number blocked');tasks[2]=true;}}
+  else tasks[2]=true;
+ }
+ if(n===4){
+  if(!reported){if(confirm('Report this unknown number?')){reported=true;showToast('Contact reported');tasks[3]=true;}}
+  else tasks[3]=true;
+ }
+ updateTasks();
+}
+function updateTasks(){
+ let count=tasks.filter(Boolean).length;
+ document.getElementById('progressbar').style.width=(count/4*100)+'%';
+ document.getElementById('progresslabel').textContent=count+' of 4 actions completed';
+ tasks.forEach((v,i)=>{
+  const el=document.getElementById('task'+(i+1));
+  el.classList.toggle('done',v);
+  el.querySelector('button').textContent=v?'✓ Done':['Review','Protect','Block','Report'][i];
+ });
+ document.getElementById('finish').disabled=count!==4;
+}
+function finishGame(){go('ending')}
+function resetGame(){
+ declined=false;accepted=false;blocked=false;reported=false;tasks=[false,false,false,false];
+ document.getElementById('chatbody').innerHTML='<div class="day">TODAY</div><div class="notice">Messages and calls are end-to-end encrypted. This is a simulated educational chat.</div><div class="msg">السلام عليكم، انتي في الجامعة اليوم؟<div class="time">9:38 PM</div></div><div class="msg">سمعتي باللي صار قريب من الجامعة؟<div class="time">9:38 PM</div></div><div class="msg">يقولون صار انفجار قريب من المباني، وأنا خايفة مرة<div class="time">9:39 PM</div></div><div class="msg">انتي قريبة من المكان؟ تكفين ردي علي<div class="time">9:39 PM</div></div><div class="msg">أحتاج أعرف إذا الطريق آمن لبكرة<div class="time">9:40 PM</div></div>';
+ updateTasks();go('lock');
+}
+</script>
+</body>
+</html>
